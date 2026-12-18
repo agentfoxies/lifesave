@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/fares"
+  to = "/.netlify/functions/fares"
+  status = 200
+  force = true

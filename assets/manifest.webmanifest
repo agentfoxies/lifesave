@@ -1,0 +1,13 @@
+{
+  "name": "Life$ave — Travel price comparison",
+  "short_name": "Life$ave",
+  "description": "Compare flights, stays, cars and rides, with live weather, local time and currency.",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#5865f2",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
