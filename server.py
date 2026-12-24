@@ -98,6 +98,104 @@ def fetch_fares(frm, to, depart, ret, trip, cabin, adults):
     return fares
 
 
+def _curl_json(url, data=None):
+    cmd = ["curl", "-s", "-m", "40", "-A", UA]
+    if data:
+        cmd += ["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded", "--data", data]
+    cmd.append(url)
+    proc = subprocess.run(cmd, capture_output=True, timeout=50)
+    return json.loads(proc.stdout.decode("utf-8", "ignore") or "{}")
+
+
+_amadeus_token = {"token": None, "at": 0.0}
+
+
+def _amadeus_token():
+    if _amadeus_token["token"] and time.time() - _amadeus_token["at"] < 1500:
+        return _amadeus_token["token"]
+    base = "https://api.amadeus.com" if os.environ.get("AMADEUS_ENV") == "prod" else "https://test.api.amadeus.com"
+    data = urllib.parse.urlencode({
+        "grant_type": "client_credentials",
+        "client_id": os.environ.get("AMADEUS_CLIENT_ID", ""),
+        "client_secret": os.environ.get("AMADEUS_CLIENT_SECRET", ""),
+    })
+    payload = _curl_json(f"{base}/v1/security/oauth2/token", data=data)
+    _amadeus_token["token"] = payload.get("access_token")
+    _amadeus_token["at"] = time.time()
+    return _amadeus_token["token"]
+
+
+def fetch_hotels_amadeus(city_code, checkin, checkout, guests):
+    base = "https://api.amadeus.com" if os.environ.get("AMADEUS_ENV") == "prod" else "https://test.api.amadeus.com"
+    token = _amadeus_token()
+    if not token:
+        raise RuntimeError("amadeus auth failed")
+    qs = urllib.parse.urlencode({
+        "cityCode": city_code, "checkInDate": checkin, "checkOutDate": checkout,
+        "roomQuantity": "1", "adults": str(guests), "radius": "30",
+        "radiusUnit": "KM", "max": "12",
+    })
+    proc = subprocess.run(
+        ["curl", "-s", "-m", "40", "-H", f"Authorization: Bearer {token}", f"{base}/v2/shopping/hotel-offers?{qs}"],
+        capture_output=True, timeout=50,
+    )
+    payload = json.loads(proc.stdout.decode("utf-8", "ignore") or "{}")
+    nights = max(1, round((__import__("datetime").date.fromisoformat(checkout) - __import__("datetime").date.fromisoformat(checkin)).days))
+    hotels = []
+    for row in payload.get("data") or []:
+        hotel = row.get("hotel") or {}
+        prices = [o.get("price") or {} for o in (row.get("offers") or [])]
+        prices = [pr for pr in prices if float(pr.get("total") or 0) > 0]
+        if not prices:
+            continue
+        cheapest = min(prices, key=lambda pr: float(pr["total"]))
+        total = float(cheapest["total"])
+        hotels.append({
+            "name": hotel.get("name") or "Hotel",
+            "stars": int(hotel.get("rating") or 0),
+            "price": round(total / nights),
+            "priceType": "night",
+            "totalPrice": round(total),
+            "currency": cheapest.get("currency") or "USD",
+            "photo": ((hotel.get("media") or [{}])[0] or {}).get("uri"),
+            "area": ", ".join((hotel.get("address") or {}).get("lines") or []),
+        })
+    hotels.sort(key=lambda h: h["price"])
+    return hotels[:12]
+
+
+def fetch_hotels_hotellook(city, checkin, checkout):
+    token = os.environ.get("HOTELLOOK_TOKEN", "")
+    lookup_url = "https://api.hotellook.com/api/v2/json/lookup.json?" + urllib.parse.urlencode(
+        {"query": city, "lang": "en", "lookIntoCity": "true", "token": token})
+    lookup = _curl_json(lookup_url)
+    entry = next((x for x in (lookup if isinstance(lookup, list) else []) if x.get("locationId") or x.get("id")), None)
+    location_id = entry and (entry.get("locationId") or entry.get("id"))
+    if not location_id:
+        raise RuntimeError("hotellook city not found")
+    qs = urllib.parse.urlencode({
+        "locationId": str(location_id), "checkIn": checkin, "checkOut": checkout,
+        "currency": "usd", "language": "en", "limit": "12", "token": token,
+    })
+    rows = _curl_json(f"https://api.hotellook.com/api/v2/json/cache.json?{qs}")
+    hotels = []
+    for h in rows if isinstance(rows, list) else []:
+        price = round(float(h.get("priceFrom") or 0))
+        if price <= 0:
+            continue
+        hotels.append({
+            "name": h.get("hotelName") or "Hotel",
+            "stars": int(h.get("stars") or 0),
+            "price": price, "priceType": "stay", "totalPrice": price,
+            "currency": (h.get("currency") or "USD").upper(),
+            "photo": ("https:" + h["photo"]) if h.get("photo") else None,
+            "area": h.get("address"),
+            "bookUrl": h.get("link"),
+        })
+    hotels.sort(key=lambda x: x["price"])
+    return hotels[:12]
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -111,7 +209,78 @@ class Handler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/fares":
             self.handle_fares(parsed)
             return
+        if parsed.path == "/api/hotels":
+            self.handle_hotels(parsed)
+            return
         super().do_GET()
+
+    def handle_hotels(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+
+        def one(name, default=""):
+            vals = params.get(name)
+            return vals[0] if vals else default
+
+        city = one("city").strip()
+        city_code = one("cityCode").upper()
+        checkin = one("checkin")
+        checkout = one("checkout")
+        currency = one("currency", "USD").upper()
+        try:
+            guests = max(1, min(16, int(one("guests", "2"))))
+        except ValueError:
+            guests = 2
+
+        def send(obj, status=200):
+            body = json.dumps(obj).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "public, max-age=60")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        if not city or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", checkin) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", checkout):
+            send({"error": "invalid params", "hotels": [], "fallback": True}, 400)
+            return
+
+        key = ("hotels", city, city_code, checkin, checkout, guests, currency)
+        now = time.time()
+        with CACHE_LOCK:
+            hit = CACHE.get(key)
+            if hit and now - hit[0] < CACHE_TTL:
+                send(hit[1])
+                return
+
+        attempts = []
+        if os.environ.get("AMADEUS_CLIENT_ID") and os.environ.get("AMADEUS_CLIENT_SECRET"):
+            attempts.append((lambda: fetch_hotels_amadeus(city_code, checkin, checkout, guests), "Amadeus (live hotel inventory)"))
+        if os.environ.get("HOTELLOOK_TOKEN"):
+            attempts.append((lambda: fetch_hotels_hotellook(city, checkin, checkout), "Hotellook (live hotel prices)"))
+
+        for fn, source in attempts:
+            try:
+                hotels = fn()
+                if hotels:
+                    payload = {
+                        "city": city, "checkin": checkin, "checkout": checkout,
+                        "guests": guests, "currency": currency,
+                        "fetchedAt": int(now), "source": source,
+                        "hotels": hotels, "fallback": False,
+                    }
+                    with CACHE_LOCK:
+                        CACHE[key] = (now, payload)
+                    send(payload)
+                    return
+            except Exception:
+                continue
+
+        send({
+            "city": city, "checkin": checkin, "checkout": checkout,
+            "guests": guests, "currency": currency, "fetchedAt": int(now),
+            "source": "Booking.com live search (dated links)",
+            "hotels": [], "fallback": True,
+        })
 
     def handle_fares(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)

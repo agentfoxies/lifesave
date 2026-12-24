@@ -421,3 +421,28 @@ input[type="date"]:disabled { opacity: 0.4; }
 .livefare-main strong { font-family: var(--font-display); font-size: 1.4rem; }
 .livefare-main span { color: var(--muted); font-size: 0.86rem; }
 .livefare-main small { color: var(--faint); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Live stays ---------- */
+.stays-form { grid-template-columns: 1.6fr 1fr 1fr 0.8fr auto; }
+.stays-plan-btn { height: 44px; }
+.stays-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.hotel-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.hotel-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+.hotel-media { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, rgba(88,101,242,0.35), rgba(34,211,238,0.2)); }
+.hotel-media img { width: 100%; height: 100%; object-fit: cover; }
+.hotel-photo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 3rem; font-weight: 700; color: rgba(255,255,255,0.75); }
+.hotel-stars { position: absolute; top: 10px; left: 10px; background: rgba(10,14,22,0.8); color: var(--yellow); font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; letter-spacing: 2px; }
+.hotel-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.hotel-body h3 { font-size: 1.05rem; margin: 0; }
+.hotel-body p { color: var(--muted); font-size: 0.87rem; margin: 0; flex: 1; }
+.hotel-area { color: var(--faint) !important; font-size: 0.8rem !important; flex: none !important; }
+.hotel-price { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--text) !important; flex: none !important; }
+.hotel-price span { font-size: 0.82rem; color: var(--muted); font-family: var(--font-body); font-weight: 500; }
+.hotel-total { color: var(--accent-3) !important; font-size: 0.82rem !important; flex: none !important; }
+.hotel-card--provider .hotel-body { padding-top: 22px; }
+@media (max-width: 1020px) { .stays-form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { .stays-form { grid-template-columns: 1fr; } }

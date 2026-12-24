@@ -78,6 +78,7 @@
         <a href="#deals" class="nav-link">Deals</a>
         <a href="#compare-rides" class="nav-link">Rides &amp; cars</a>
         <a href="#featured-routes" class="nav-link">Live fares</a>
+        <a href="#live-stays" class="nav-link">Live stays</a>
         <a href="#world-flights" class="nav-link">World flights</a>
         <a href="#live-intel" class="nav-link">Live intel</a>
         <a href="#how-it-works" class="nav-link">How it works</a>
@@ -545,6 +546,62 @@
       </div>
     </section>
 
+    <!-- Live stays -->
+    <section class="section live-stays-section" id="live-stays" aria-labelledby="liveStaysTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Live hotel feed</p>
+            <h2 id="liveStaysTitle">Stays, live from <em>the providers.</em></h2>
+            <p class="section-sub">Search any city on Earth. With API keys configured we list real hotel prices right here; otherwise every card opens Booking.com, Agoda, Expedia or Hotels.com with your exact dates pre-filled — you book and pay there.</p>
+          </div>
+          <span class="live-updated" id="liveStaysStatus">Checking live stays…</span>
+        </div>
+
+        <form class="world-form stays-form" id="liveStaysForm" novalidate>
+          <div class="field">
+            <label for="lsCity">City — anywhere on Earth</label>
+            <div class="field-control">
+              <svg class="ico field-icon" aria-hidden="true"><use href="#i-pin"/></svg>
+              <input id="lsCity" type="text" list="airportList" value="Toronto (YYZ) — Canada" placeholder="City, e.g. Dubai or Cairo" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="lsCheckin">Check-in</label>
+            <div class="field-control">
+              <svg class="ico field-icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+              <input id="lsCheckin" type="date">
+            </div>
+          </div>
+          <div class="field">
+            <label for="lsCheckout">Check-out</label>
+            <div class="field-control">
+              <svg class="ico field-icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+              <input id="lsCheckout" type="date">
+            </div>
+          </div>
+          <div class="field">
+            <label for="lsGuests">Guests</label>
+            <div class="field-control">
+              <svg class="ico field-icon" aria-hidden="true"><use href="#i-users"/></svg>
+              <select id="lsGuests">
+                <option value="1">1 guest</option>
+                <option value="2" selected>2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests</option>
+                <option value="5">5 guests</option>
+                <option value="6">6 guests</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn--primary stays-plan-btn" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg> Search live stays</button>
+        </form>
+
+        <div class="stays-grid" id="liveStaysGrid" aria-live="polite"></div>
+        <p class="tool-note tool-note--center">Prices and availability shown by the provider when you open a card — Life$ave never handles payment. With free Amadeus or Hotellook keys added in Netlify env vars, real hotel prices render directly above.</p>
+      </div>
+    </section>
+
     <!-- Deals explorer -->
     <section class="section deals" id="deals" aria-labelledby="dealsTitle">
       <div class="container">
@@ -922,6 +979,7 @@
   <script src="js/airports.js"></script>
   <script src="js/world.js"></script>
   <script src="js/livefares.js"></script>
+  <script src="js/livestays.js"></script>
   <script src="js/compare.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/deals.js"></script>

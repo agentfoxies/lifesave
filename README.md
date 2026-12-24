@@ -28,6 +28,15 @@ local Python server (`server.py`, development):
 
 Responses are cached 10 minutes (server-side, and via CDN cache headers).
 
+### Live stays (`/api/hotels`)
+
+`GET /api/hotels?city=Toronto&cityCode=YYZ&checkin=2027-01-07&checkout=2027-01-12&guests=2`
+
+Same pattern: Amadeus Hotel Offers (same keys as flights) → Hotellook
+(`HOTELLOOK_TOKEN`, free affiliate token with booking deeplinks) → dated
+Booking.com/Agoda/Expedia/Hotels.com live-search links. Implemented in
+`netlify/functions/hotels.mjs` and `server.py` (`/api/hotels`).
+
 ## Run locally
 
 ```bash
@@ -66,6 +75,7 @@ Netlify → Site settings → Environment variables:
 | `TRAVELPAYOUTS_MARKER` | same dashboard | Your affiliate marker |
 | `AMADEUS_CLIENT_ID` / `AMADEUS_CLIENT_SECRET` | developers.amadeus.com (free) | Live airline inventory |
 | `AMADEUS_ENV` | `prod` when ready | Use production Amadeus API |
+| `HOTELLOOK_TOKEN` | hotellook.com partner program (free) | Live hotel prices + booking deeplinks on Netlify |
 
 Without any keys the site still works everywhere: curated deals, worldwide
 planner, weather/currency, and dated booking links to Expedia/Google/
