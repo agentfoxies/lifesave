@@ -331,9 +331,20 @@
     if (window.innerWidth > 1020) closeNav();
   });
 
+  const toTopBtn = $('toTopBtn');
+  toTopBtn?.addEventListener('click', () => {
+    if (reducedMotion) {
+      window.scrollTo(0, 0);
+    } else {
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+      window.setTimeout(() => window.scrollTo(0, 0), 700);
+    }
+  });
+
   function handleHeaderScroll() {
     if (!header) return;
     header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (toTopBtn) toTopBtn.hidden = window.scrollY < 600;
   }
 
   window.addEventListener('scroll', handleHeaderScroll, { passive: true });
@@ -417,4 +428,18 @@
   };
 
   updateSavedCount();
+
+  /* ---------- Deep link: ?q= pre-fills the stays search ---------- */
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    if (q) {
+      const dest = document.getElementById('stayDestination');
+      if (dest) dest.value = q;
+      window.setTimeout(() => {
+        document.getElementById('tab-stays')?.click();
+        document.getElementById('searchForm')?.requestSubmit();
+      }, 350);
+    }
+  } catch (error) { /* ignore malformed query strings */ }
 })();

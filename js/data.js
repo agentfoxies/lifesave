@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const asset = (file) => 'assets/images/' + file;
+  const asset = (file) => 'assets/images/' + file.replace(/\.jpg$/, '.webp');
   const enc = encodeURIComponent;
 
   const link = {

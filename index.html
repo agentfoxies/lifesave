@@ -9,12 +9,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Life$ave — Compare flights, stays, cars &amp; rides. Pay less.">
   <meta property="og:description" content="One search for flights, stays, cars and rides — with live weather, local time and currency for your destination.">
-  <meta property="og:image" content="assets/images/hero.jpg">
+  <meta property="og:image" content="assets/images/hero.webp">
+  <meta property="og:image:alt" content="Life$ave — flights, stays, cars and rides compared in one search">
+  <link rel="canonical" href="https://lifesave.netlify.app/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Life$ave — Go further. Pay less.">
   <meta name="twitter:description" content="Compare flights, stays, cars and rides in one search, with live destination intel.">
   <link rel="manifest" href="assets/manifest.webmanifest">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Life$ave","description":"Travel price comparison with live weather, local time and currency for every destination.","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Life$ave","url":"https://lifesave.netlify.app/","description":"Travel price comparison with live weather, local time and currency for every destination.","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":"https://lifesave.netlify.app/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
   <meta name="theme-color" content="#0b0e14">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +105,7 @@
     <!-- Hero -->
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-bg">
-        <img src="assets/images/hero.jpg" alt="" width="2000" height="1333" fetchpriority="high">
+        <img src="assets/images/hero.webp" srcset="assets/images/hero.webp 1600w, assets/images/hero.jpg 2000w" sizes="100vw" alt="" width="2000" height="1333" fetchpriority="high" decoding="async">
       </div>
 
       <div class="container hero-inner">
@@ -124,14 +126,14 @@
         <aside class="hero-spotlight" aria-label="Example price drop alert">
           <div class="spotlight-top">
             <svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg>
-            <span>Price drop spotted</span>
+            <span>Live fare spotlight</span>
             <span class="live-dot" aria-hidden="true"></span>
           </div>
           <p class="spotlight-route">New York <svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg> Bali</p>
           <div class="spotlight-price">
             <strong>$789</strong><s>$980</s><span class="save-pill">Save 19%</span>
           </div>
-          <p class="spotlight-note">Round trip · Nov – Mar · 1 stop</p>
+          <p class="spotlight-note">Round trip · Collected Dec 2026 · Tap “See live price” for today’s fare</p>
         </aside>
       </div>
 
@@ -972,18 +974,20 @@
     </div>
   </div>
 
+  <button class="to-top" id="toTopBtn" type="button" aria-label="Back to top" hidden><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+
   <!-- Toasts -->
   <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/airports.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/livefares.js"></script>
-  <script src="js/livestays.js"></script>
-  <script src="js/compare.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/deals.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/live.js"></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/airports.js" defer></script>
+  <script src="js/world.js" defer></script>
+  <script src="js/livefares.js" defer></script>
+  <script src="js/livestays.js" defer></script>
+  <script src="js/compare.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/deals.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/live.js" defer></script>
 </body>
 </html>
